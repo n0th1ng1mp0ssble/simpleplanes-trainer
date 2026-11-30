@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Compile check (syntax only)
+        shell: pwsh
+        run: |
+          # The game assemblies are not redistributable, so CI only verifies that the source
+          # parses. A full build needs a local SimplePlanes install.
+          $src = Get-ChildItem src\*.cs
+          Write-Host "source files: $($src.Count)"
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:library /langversion:5 /out:NUL `
+                 /r:System.dll /r:System.Core.dll src\*.cs 2>&1 | Tee-Object -Variable out
+          # missing Unity/BepInEx references are expected; only syntax errors are fatal
+          $syntax = $out | Select-String 'CS1[0-9]{3}|CS8[0-9]{3}'
+          if ($syntax) { Write-Error "syntax errors found"; exit 1 }
+          Write-Host "no syntax errors"

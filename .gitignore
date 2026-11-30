@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+dist/
+*.dll
+*.pdb
+
+# Game binaries must never be committed
+SimplePlanes_Data/
+BepInEx/
+winhttp.dll
+doorstop_config.ini
+.doorstop_version
+
+# Local scratch
+*.png
+*.jpg
+*.log
+Trainer.json
+__healthprobe__
+__selftest__
+downloads/
+probe/
+hook/
+launcher/
+SimplePlanesTrainer/
+
+# OS
+Thumbs.db
+.DS_Store
