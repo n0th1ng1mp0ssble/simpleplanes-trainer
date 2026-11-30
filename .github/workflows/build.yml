@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  compile-check:
+  syntax-check:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,17 +17,29 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Compile check (syntax only)
+      - name: Check every source file parses
         shell: pwsh
         run: |
-          # The game assemblies are not redistributable, so CI only verifies that the source
-          # parses. A full build needs a local SimplePlanes install.
-          $src = Get-ChildItem src\*.cs
-          Write-Host "source files: $($src.Count)"
+          # The game assemblies (UnityEngine, BepInEx) are not redistributable, so CI cannot
+          # link the plugin. Instead each file is compiled on its own and only genuine syntax
+          # errors (CS1xxx) are treated as failures; missing-reference errors are expected.
           $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:library /langversion:5 /out:NUL `
-                 /r:System.dll /r:System.Core.dll src\*.cs 2>&1 | Tee-Object -Variable out
-          # missing Unity/BepInEx references are expected; only syntax errors are fatal
-          $syntax = $out | Select-String 'CS1[0-9]{3}|CS8[0-9]{3}'
-          if ($syntax) { Write-Error "syntax errors found"; exit 1 }
-          Write-Host "no syntax errors"
+          if (-not (Test-Path $csc)) { throw "csc.exe not found" }
+
+          $syntaxPattern = 'error CS(1\d{3}|8\d{3})'
+          $failed = 0
+          $files = Get-ChildItem src\*.cs
+          Write-Host "checking $($files.Count) files"
+
+          foreach ($f in $files) {
+            $out = & $csc /nologo /target:library /langversion:5 /out:NUL /r:System.dll /r:System.Core.dll $f.FullName 2>&1
+            $hits = $out | Select-String $syntaxPattern
+            if ($hits) {
+              Write-Host "SYNTAX ERROR in $($f.Name)"
+              $hits | ForEach-Object { Write-Host "  $_" }
+              $failed++
+            }
+          }
+
+          if ($failed -gt 0) { throw "$failed file(s) have syntax errors" }
+          Write-Host "all $($files.Count) files parse cleanly"
