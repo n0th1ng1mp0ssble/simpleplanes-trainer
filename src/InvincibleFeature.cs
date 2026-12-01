@@ -120,7 +120,7 @@ namespace SpTrainer
         internal static void RepairNow()
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
 
             int healed = 0;
             foreach (Component part in PlayerPartScripts(player))
@@ -147,7 +147,7 @@ namespace SpTrainer
             }
             catch (Exception ex) { Log.Write("rebuild: " + (ex.InnerException ?? ex).Message); }
 
-            MenuGui.ShowToast(rebuilt ? "已完整重建飞机" : ("已修复 " + healed + " 个零件"));
+            MenuGui.ShowToast(rebuilt ? Loc.T("toast.rebuilt") : Loc.T("toast.repaired", healed));
             Log.Write("repair now: healed=" + healed + " rebuilt=" + rebuilt);
         }
 

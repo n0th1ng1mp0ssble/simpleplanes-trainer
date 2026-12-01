@@ -35,6 +35,8 @@ namespace SpTrainer
         internal static bool CarrierInvincible = true;
         internal static float CarrierStepHeight = 2f;
         internal static float PlaneScale = 1f;
+        /// <summary>0 = 中文, 1 = English.</summary>
+        internal static int Language = 0;
         internal static Vector3 PlaneBaseScale = Vector3.zero;
         internal static float PlaneBaseMass = 0f;
         internal static string InputHeading = "";
@@ -90,6 +92,7 @@ namespace SpTrainer
             public float HomingConeDegrees = 35f;
             public float SpeedBoostKnots = 100f;
             public float AltitudeBoostFeet = 1000f;
+            public int Language;
             public string MenuKey = "F1";
             public bool FullRebuildOnRepair = true;
         }
@@ -118,6 +121,7 @@ namespace SpTrainer
                     Data d = JsonUtility.FromJson<Data>(File.ReadAllText(ConfigPath));
                     if (d != null)
                     {
+                        Language = d.Language;
                         // 只恢复可调数值与菜单键，不回滚主开关
                         DamageMultiplier = Mathf.Clamp(d.DamageMultiplier, 0.5f, 100f);
                         ExplosionMultiplier = Mathf.Clamp(d.ExplosionMultiplier, 0.5f, 20f);
@@ -166,7 +170,7 @@ namespace SpTrainer
                     DamageMultiplier = DamageMultiplier, ExplosionMultiplier = ExplosionMultiplier,
                     HomingStrength = HomingStrength, HomingConeDegrees = HomingConeDegrees,
                     SpeedBoostKnots = SpeedBoostKnots, AltitudeBoostFeet = AltitudeBoostFeet,
-                    MenuKey = MenuKey.ToString(), FullRebuildOnRepair = FullRebuildOnRepair
+                    Language = Language, MenuKey = MenuKey.ToString(), FullRebuildOnRepair = FullRebuildOnRepair
                 };
                 File.WriteAllText(ConfigPath, JsonUtility.ToJson(d, true));
             }

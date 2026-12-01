@@ -53,7 +53,7 @@ namespace SpTrainer
                 if (s == null) continue;
                 if (s.GetType().Name == "DestroyerScript") destroyers++; else hulls++;
             }
-            return "舰船 " + Ships.Count + "（驱逐舰 " + destroyers + " / 舰体 " + hulls + "）";
+            return Loc.T("ship.status", Ships.Count, destroyers, hulls);
         }
 
         internal static float HeadingOf(Component ship)
@@ -110,7 +110,7 @@ namespace SpTrainer
                 }
                 catch { }
             }
-            MenuGui.ShowToast("ship heading " + heading.ToString("0") + " deg (" + ok + " ships)");
+            MenuGui.ShowToast(Loc.T("toast.shipheading", heading.ToString("0")));
             Log.Write("ship heading " + heading + " applied to " + ok + " ships");
         }
 
@@ -144,7 +144,7 @@ namespace SpTrainer
                 }
                 catch { }
             }
-            MenuGui.ShowToast("ship speed " + knots.ToString("0") + " kt (" + ok + " ships)");
+            MenuGui.ShowToast(Loc.T("toast.shipspeed", knots.ToString("0")));
             Log.Write("ship speed " + knots + " kt -> " + ok + " ships");
         }
 
@@ -167,7 +167,7 @@ namespace SpTrainer
                 }
                 catch { }
             }
-            MenuGui.ShowToast("ships stopped");
+            MenuGui.ShowToast(Loc.T("toast.shipstop"));
         }
 
         /// <summary>

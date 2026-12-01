@@ -66,7 +66,7 @@ namespace SpTrainer
                         count++;
                     }
                 }
-                MenuGui.ShowToast("城市建好了：" + count + " 栋楼");
+                MenuGui.ShowToast(Loc.T("toast.city", count));
                 Log.Write("built city with " + count);
             }
             catch (Exception ex) { Log.Write("build city: " + ex.Message); }
@@ -96,7 +96,7 @@ namespace SpTrainer
                         }
                     }
                 }
-                MenuGui.ShowToast("金字塔建成：" + count + " 块");
+                MenuGui.ShowToast(Loc.T("toast.pyramid", count));
             }
             catch (Exception ex) { Log.Write("pyramid: " + ex.Message); }
         }
@@ -117,7 +117,7 @@ namespace SpTrainer
                         count++;
                     }
                 }
-                MenuGui.ShowToast("砖墙建成：" + count + " 块（撞穿它！）");
+                MenuGui.ShowToast(Loc.T("toast.wall", count));
             }
             catch (Exception ex) { Log.Write("wall: " + ex.Message); }
         }
@@ -136,7 +136,7 @@ namespace SpTrainer
                 if (r != null) r.material.color = new Color(0.2f, 1f, 0.4f);
                 pad.AddComponent<BouncerPad>();
                 Built.Add(pad);
-                MenuGui.ShowToast("弹簧台已放置（撞上去会飞）");
+                MenuGui.ShowToast(Loc.T("toast.bouncer"));
             }
             catch (Exception ex) { Log.Write("bouncer: " + ex.Message); }
         }
@@ -155,7 +155,7 @@ namespace SpTrainer
                     Color c = UnityEngine.Random.ColorHSV(0f, 1f, 0.7f, 1f, 0.9f, 1f);
                     Cube(p, Vector3.one * UnityEngine.Random.Range(2.5f, 7f), c, true, 25f);
                 }
-                MenuGui.ShowToast("方块雨！");
+                MenuGui.ShowToast(Loc.T("toast.rain"));
             }
             catch (Exception ex) { Log.Write("block rain: " + ex.Message); }
         }
@@ -169,7 +169,7 @@ namespace SpTrainer
                 if (go != null) { UObject.Destroy(go); n++; }
             }
             Built.Clear();
-            MenuGui.ShowToast("已清理 " + n + " 个建筑对象");
+            MenuGui.ShowToast(Loc.T("toast.cleared", n));
         }
     }
 
@@ -195,7 +195,7 @@ namespace SpTrainer
         internal static void SetPlaneScale(float scale)
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             scale = Mathf.Clamp(scale, 0.15f, 6f);
 
             try
@@ -222,7 +222,7 @@ namespace SpTrainer
                 foreach (Rigidbody rb in bodies)
                     if (rb != null) rb.position = rb.position + Vector3.up * lift;
 
-                MenuGui.ShowToast("飞机尺寸 " + scale.ToString("0.00") + "x（" + n + " 个刚体）");
+                MenuGui.ShowToast(Loc.T("toast.plane_size", scale.ToString("0.00"), n));
                 Log.Write("plane scale " + scale + " bodies=" + n);
             }
             catch (Exception ex) { Log.Write("plane scale: " + ex.Message); }
@@ -233,13 +233,13 @@ namespace SpTrainer
         internal static void Launch(float speed)
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             foreach (Rigidbody rb in GameRefs.AllBodies(player))
             {
                 if (rb == null) continue;
                 rb.velocity = new Vector3(rb.velocity.x, speed, rb.velocity.z);
             }
-            MenuGui.ShowToast("弹射！+" + speed.ToString("0") + " m/s");
+            MenuGui.ShowToast(Loc.T("toast.launch", speed.ToString("0")));
         }
 
         // ---------------------------------------------------------------- spin
@@ -247,7 +247,7 @@ namespace SpTrainer
         internal static void ToggleSpin()
         {
             _spinning = !_spinning;
-            MenuGui.ShowToast(_spinning ? "机身疯狂旋转 开" : "机身疯狂旋转 关");
+            MenuGui.ShowToast(Loc.T(_spinning ? "toast.spin_on" : "toast.spin_off"));
         }
 
         internal static void Tick()
@@ -265,9 +265,9 @@ namespace SpTrainer
         internal static void UpsideDown()
         {
             Camera cam = GameRefs.MainCamera;
-            if (cam == null) { MenuGui.ShowToast("没有相机"); return; }
+            if (cam == null) { MenuGui.ShowToast(Loc.T("toast.nocamera")); return; }
             cam.transform.Rotate(0f, 0f, 180f, Space.Self);
-            MenuGui.ShowToast("世界翻转！");
+            MenuGui.ShowToast(Loc.T("toast.world_flip"));
         }
 
         // ---------------------------------------------------------------- freeze
@@ -289,7 +289,7 @@ namespace SpTrainer
                     else rb.isKinematic = false;
                 }
             }
-            MenuGui.ShowToast(_frozen ? "飞机冻结（悬停）" : "飞机解冻");
+            MenuGui.ShowToast(Loc.T(_frozen ? "toast.hover_on" : "toast.hover_off"));
         }
     }
 }

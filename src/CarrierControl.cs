@@ -47,8 +47,8 @@ namespace SpTrainer
             Scan();
             float scale = TrainerSettings.CarrierScale;
             float height = TrainerSettings.CarrierHeight;
-            return "航母 " + Carriers.Count + " 艘   缩放 " + scale.ToString("0.00") + "x   离水 +" +
-                   height.ToString("0") + " 米" + (TrainerSettings.CarrierInvincible ? "   无敌 ON" : "");
+            return Loc.T("carrier.status", Carriers.Count, scale.ToString("0.00"), height.ToString("0"),
+                         TrainerSettings.CarrierInvincible ? Loc.T("carrier.status.inv") : "");
         }
 
         private static Rigidbody BodyOf(Component carrier)
@@ -94,7 +94,7 @@ namespace SpTrainer
                 }
                 catch { }
             }
-            MenuGui.ShowToast("航母缩放 " + scale.ToString("0.00") + "x（" + ok + " 艘）");
+            MenuGui.ShowToast(Loc.T("toast.carrierscale", scale.ToString("0.00"), ok));
             Log.Write("carrier scale " + scale + " -> " + ok);
         }
 
@@ -104,7 +104,7 @@ namespace SpTrainer
             Scan();
             TrainerSettings.CarrierHeight = Mathf.Clamp(TrainerSettings.CarrierHeight + meters, -50f, 300f);
             ApplyHeight();
-            MenuGui.ShowToast("航母高度 " + TrainerSettings.CarrierHeight.ToString("0") + " 米");
+            MenuGui.ShowToast(Loc.T("toast.carrierheight", TrainerSettings.CarrierHeight.ToString("0")));
         }
 
         internal static void ApplyHeight()
@@ -144,7 +144,7 @@ namespace SpTrainer
                 catch { }
             }
             ApplyScale(1f);
-            MenuGui.ShowToast("航母已复位");
+            MenuGui.ShowToast(Loc.T("toast.carrierreset"));
         }
 
         /// <summary>Keep the carrier afloat and undamaged while invincibility is on.</summary>

@@ -15,7 +15,11 @@ namespace SpTrainer
         private static bool _open;
         private static Rect _window = new Rect(20f, 30f, 640f, 900f);
         private static int _tab;
-        private static readonly string[] Tabs = { "\u5e38\u7528", "\u6b66\u5668", "\u89c6\u91ce", "\u6570\u503c", "\u8da3\u5473", "\u6574\u6d3b", "\u8bbe\u7f6e" };
+        private static string[] Tabs
+        {
+            get { return new[] { Loc.T("tab.common"), Loc.T("tab.weapons"), Loc.T("tab.vision"),
+                                  Loc.T("tab.numbers"), Loc.T("tab.fun"), Loc.T("tab.chaos"), Loc.T("tab.settings") }; }
+        }
 
         private static string _toast = "";
         private static float _toastUntil;
@@ -168,7 +172,7 @@ namespace SpTrainer
                         _focusInput = h.Id;
                         ClearBuffer(h.Id);
                         KeyTyping.Flush();
-                        ShowToast("输入数字后按回车");
+                        ShowToast(Loc.T("toast.typehint"));
                         return;
                     }
                     if (h.Id.StartsWith("slider:")) { _activeSlider = h.Id; ApplySliderValue(h.Id, point.x); return; }
@@ -195,7 +199,7 @@ namespace SpTrainer
                     case "tab6": _tab = 6; return;
                     case "allOn": AllOn(true); return;
                     case "allOff": AllOn(false); return;
-                    case "save": TrainerSettings.WriteNow(); ShowToast("设置已保存"); return;
+                    case "save": TrainerSettings.WriteNow(); ShowToast(Loc.T("toast.saved")); return;
                     case "spawnAi": FreeFlightSpawner.SpawnAi(3); return;
                     case "speedUp": TrainerFeatures.SpeedBoost(TrainerSettings.SpeedBoostKnots); return;
                     case "speedDown": TrainerFeatures.SpeedBoost(-TrainerSettings.SpeedBoostKnots); return;
@@ -249,24 +253,24 @@ namespace SpTrainer
                 if (id == "fungravity") { FunFeatures.CycleGravity(); return; }
                 if (id == "clusterpage") { ClusterBomb.NextPage(); return; }
                 if (id == "clusterdrop") { ClusterBomb.DropOn(ClusterBomb.Selected); return; }
-                if (id == "clusterrefresh") { ClusterBomb.ScanTargets(); ShowToast("目标已刷新"); return; }
+                if (id == "clusterrefresh") { ClusterBomb.ScanTargets(); ShowToast(Loc.T("toast.refreshed")); return; }
                 if (id == "strikefire") { StrikeSystem.FireAtSelected(); return; }
-                if (id == "strikespawnai") { StrikeSystem.EnsureTargets(3); ShowToast("已生成目标"); return; }
-                if (id == "strikerefresh") { StrikeSystem.ScanTargets(); MenuGui.ShowToast("目标已刷新"); return; }
+                if (id == "strikespawnai") { StrikeSystem.EnsureTargets(3); ShowToast(Loc.T("toast.spawned")); return; }
+                if (id == "strikerefresh") { StrikeSystem.ScanTargets(); MenuGui.ShowToast(Loc.T("toast.refreshed")); return; }
                 if (id.StartsWith("cluster:")) { ClusterBomb.Selected = int.Parse(id.Substring(8)); return; }
                 if (id.StartsWith("strike:")) { StrikeSystem.Selected = int.Parse(id.Substring(7)); return; }
                 if (id.StartsWith("toggle:")) { ToggleByName(id.Substring(7)); return; }
                 if (id.StartsWith("key:"))
                 {
                     KeyCode key;
-                    if (Enum.TryParse(id.Substring(4), out key)) { TrainerSettings.MenuKey = key; TrainerSettings.WriteNow(); ShowToast("菜单键 " + key); }
+                    if (Enum.TryParse(id.Substring(4), out key)) { TrainerSettings.MenuKey = key; TrainerSettings.WriteNow(); ShowToast(Loc.T("set.keynow", key)); }
                     return;
                 }
-                if (id == "shiptoggle") { TrainerSettings.ControlShips = !TrainerSettings.ControlShips; ShowToast(TrainerSettings.ControlShips ? "已接管舰船" : "取消接管舰船"); return; }
+                if (id == "shiptoggle") { TrainerSettings.ControlShips = !TrainerSettings.ControlShips; ShowToast(Loc.T(TrainerSettings.ControlShips ? "toast.ammo_on" : "toast.ammo_off")); return; }
                 if (id == "shipstep1") { TrainerSettings.ShipStepKnots = 1f; TrainerSettings.ShipStepDegrees = 5f; ShowToast("ship step 1kt / 5deg"); return; }
                 if (id == "shipstep5") { TrainerSettings.ShipStepKnots = 5f; TrainerSettings.ShipStepDegrees = 15f; ShowToast("ship step 5kt / 15deg"); return; }
                 if (id == "shipstep20") { TrainerSettings.ShipStepKnots = 20f; TrainerSettings.ShipStepDegrees = 45f; ShowToast("ship step 20kt / 45deg"); return; }
-                if (id == "carriertoggle") { TrainerSettings.CarrierInvincible = !TrainerSettings.CarrierInvincible; ShowToast(TrainerSettings.CarrierInvincible ? "航母无敌 ON" : "航母无敌 OFF"); return; }
+                if (id == "carriertoggle") { TrainerSettings.CarrierInvincible = !TrainerSettings.CarrierInvincible; ShowToast(Loc.T(TrainerSettings.CarrierInvincible ? "toast.inv_on" : "toast.inv_off")); return; }
                 if (id == "carrierscale05") { CarrierControl.ApplyScale(0.5f); return; }
                 if (id == "carrierscale1") { CarrierControl.ApplyScale(1f); return; }
                 if (id == "carrierscale2") { CarrierControl.ApplyScale(2f); return; }
@@ -294,26 +298,26 @@ namespace SpTrainer
         private static void SetGravity(float scale)
         {
             Physics.gravity = new Vector3(0f, -9.81f * scale, 0f);
-            ShowToast("重力 " + scale.ToString("0.0") + "g");
+            ShowToast(Loc.T("toast.gravity", scale.ToString("0.0")));
         }
 
         private static void ToggleByName(string name)
         {
             switch (name)
             {
-                case "ammo": TrainerSettings.InfiniteAmmo = !TrainerSettings.InfiniteAmmo; ShowToast(TrainerSettings.InfiniteAmmo ? "无限弹药 开" : "无限弹药 关"); break;
-                case "invincible": TrainerSettings.Invincible = !TrainerSettings.Invincible; ShowToast(TrainerSettings.Invincible ? "飞机无敌 开" : "飞机无敌 关"); break;
-                case "flares": TrainerSettings.InfiniteFlares = !TrainerSettings.InfiniteFlares; ShowToast(TrainerSettings.InfiniteFlares ? "无限热诱弹 开" : "无限热诱弹 关"); break;
-                case "fuel": TrainerSettings.NoFuelUse = !TrainerSettings.NoFuelUse; ShowToast(TrainerSettings.NoFuelUse ? "燃油0消耗 开" : "燃油0消耗 关"); break;
-                case "freeflight": TrainerSettings.FreeFlight = !TrainerSettings.FreeFlight; ShowToast(TrainerSettings.FreeFlight ? "自由飞行 开" : "自由飞行 关"); break;
-                case "freecam": TrainerSettings.FreeCamera = !TrainerSettings.FreeCamera; ShowToast(TrainerSettings.FreeCamera ? "自由视角 开" : "自由视角 关"); break;
-                case "xray": TrainerSettings.XrayAI = !TrainerSettings.XrayAI; ShowToast(TrainerSettings.XrayAI ? "透视AI 开" : "透视AI 关"); break;
-                case "invisible": TrainerSettings.Invisible = !TrainerSettings.Invisible; if (!TrainerSettings.Invisible) Invisibility.Restore(); ShowToast(TrainerSettings.Invisible ? "隐身 开" : "隐身 关"); break;
-                case "damage": TrainerSettings.DamageOverride = !TrainerSettings.DamageOverride; ShowToast(TrainerSettings.DamageOverride ? "伤害倍率 开" : "伤害倍率 关"); break;
-                case "lock": TrainerSettings.InstantMissileLock = !TrainerSettings.InstantMissileLock; ShowToast(TrainerSettings.InstantMissileLock ? "瞬间锁定 开" : "瞬间锁定 关"); break;
-                case "homing": TrainerSettings.BulletHoming = !TrainerSettings.BulletHoming; ShowToast(TrainerSettings.BulletHoming ? "子弹追踪 开" : "子弹追踪 关"); break;
-                case "rapid": TrainerSettings.RapidFire = !TrainerSettings.RapidFire; ShowToast(TrainerSettings.RapidFire ? "极速射速 开" : "极速射速 关"); break;
-                case "playerai": TrainerSettings.PlayerAi = !TrainerSettings.PlayerAi; PlayerAiFeature.SetEnabled(TrainerSettings.PlayerAi, false); ShowToast(TrainerSettings.PlayerAi ? "AI 代飞 开" : "AI 代飞 关"); break;
+                case "ammo": TrainerSettings.InfiniteAmmo = !TrainerSettings.InfiniteAmmo; ShowToast(Loc.T(TrainerSettings.InfiniteAmmo ? "toast.flares_on" : "toast.flares_off")); break;
+                case "invincible": TrainerSettings.Invincible = !TrainerSettings.Invincible; ShowToast(Loc.T(TrainerSettings.Invincible ? "toast.fuel_on" : "toast.fuel_off")); break;
+                case "flares": TrainerSettings.InfiniteFlares = !TrainerSettings.InfiniteFlares; ShowToast(Loc.T(TrainerSettings.InfiniteFlares ? "toast.freeflight_on" : "toast.freeflight_off")); break;
+                case "fuel": TrainerSettings.NoFuelUse = !TrainerSettings.NoFuelUse; ShowToast(Loc.T(TrainerSettings.NoFuelUse ? "toast.cam_on" : "toast.cam_off")); break;
+                case "freeflight": TrainerSettings.FreeFlight = !TrainerSettings.FreeFlight; ShowToast(Loc.T(TrainerSettings.FreeFlight ? "toast.xray_on" : "toast.xray_off")); break;
+                case "freecam": TrainerSettings.FreeCamera = !TrainerSettings.FreeCamera; ShowToast(Loc.T(TrainerSettings.FreeCamera ? "toast.invis_on" : "toast.invis_off")); break;
+                case "xray": TrainerSettings.XrayAI = !TrainerSettings.XrayAI; ShowToast(Loc.T(TrainerSettings.XrayAI ? "toast.dmg_on" : "toast.dmg_off")); break;
+                case "invisible": TrainerSettings.Invisible = !TrainerSettings.Invisible; ShowToast(Loc.T(TrainerSettings.Invisible ? "toast.lock_on" : "toast.lock_off")); break;
+                case "damage": TrainerSettings.DamageOverride = !TrainerSettings.DamageOverride; ShowToast(Loc.T(TrainerSettings.DamageOverride ? "toast.homing_on" : "toast.homing_off")); break;
+                case "lock": TrainerSettings.InstantMissileLock = !TrainerSettings.InstantMissileLock; ShowToast(Loc.T(TrainerSettings.InstantMissileLock ? "toast.rapid_on" : "toast.rapid_off")); break;
+                case "homing": TrainerSettings.BulletHoming = !TrainerSettings.BulletHoming; ShowToast(Loc.T(TrainerSettings.BulletHoming ? "toast.homing_on" : "toast.homing_off")); break;
+                case "rapid": TrainerSettings.RapidFire = !TrainerSettings.RapidFire; ShowToast(Loc.T(TrainerSettings.RapidFire ? "toast.rapid_on" : "toast.rapid_off")); break;
+                case "playerai": TrainerSettings.PlayerAi = !TrainerSettings.PlayerAi; PlayerAiFeature.SetEnabled(TrainerSettings.PlayerAi, false); ShowToast(Loc.T(TrainerSettings.PlayerAi ? "toast.ai_on" : "toast.ai_off")); break;
                 default: return;
             }
         }
@@ -328,7 +332,7 @@ namespace SpTrainer
             TrainerSettings.DamageOverride = value;
             TrainerSettings.XrayAI = value;
             if (!value) { TrainerSettings.Invisible = false; Invisibility.Restore(); }
-            ShowToast(value ? "全部开启" : "全部关闭");
+            ShowToast(Loc.T(value ? "toast.allon" : "toast.alloff"));
         }
 
         private static void ApplySliderValue(string id, float mouseX)
@@ -352,7 +356,10 @@ namespace SpTrainer
             _fontApplied = true;
             try
             {
-                _font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Microsoft YaHei UI", "SimHei", "SimSun", "Segoe UI" }, 15);
+                _font = Font.CreateDynamicFontFromOSFont(
+                    Loc.Current == Loc.Lang.EN
+                        ? new[] { "Segoe UI", "Tahoma", "Microsoft YaHei", "Arial" }
+                        : new[] { "Microsoft YaHei", "Microsoft YaHei UI", "SimHei", "SimSun", "Segoe UI" }, 15);
                 if (_font == null) return;
                 _font.hideFlags = HideFlags.HideAndDontSave;
                 GUI.skin.font = _font;
@@ -405,7 +412,7 @@ namespace SpTrainer
                 float dist = Vector3.Distance(cam.transform.position, world);
                 float size = Mathf.Clamp(1500f / Mathf.Max(12f, dist), 14f, 70f);
                 DrawFrame(new Rect(x - size, y - size, size * 2f, size * 2f), new Color(1f, 0.2f, 0.15f, 0.95f), 2f);
-                GUI.Label(new Rect(x - 100f, y + size + 2f, 200f, 22f), XrayAIFeature.Labels[i] + "  " + dist.ToString("0") + " 米", LabelStyle);
+                GUI.Label(new Rect(x - 100f, y + size + 2f, 200f, 22f), XrayAIFeature.Labels[i] + "  " + dist.ToString("0") + " m", LabelStyle);
             }
         }
 
@@ -432,8 +439,8 @@ namespace SpTrainer
             float width = _window.width - Pad * 2f;
             _y = _window.y + 6f;
 
-            GUI.Label(new Rect(x, _y, width - 150f, 22f), "SimplePlanes 修改器  v" + Bootstrap.Version, HeadingStyle);
-            GUI.Label(new Rect(x + width - 250f, _y, 250f, 22f), "拖动标题栏移动面板", LabelStyle);
+            GUI.Label(new Rect(x, _y, width - 150f, 22f), Loc.T("title") + "  v" + Bootstrap.Version, HeadingStyle);
+            GUI.Label(new Rect(x + width - 250f, _y, 250f, 22f), Loc.T("title.drag"), LabelStyle);
             _y += 26f;
 
             float tabWidth = width / Tabs.Length;
@@ -445,6 +452,12 @@ namespace SpTrainer
                 Hotspots.Add(new Hotspot { Rect = new Rect(rect.x, rect.y - 4f, rect.width, rect.height + 10f), Id = "tab" + i });
             }
             _y += 32f;
+
+            // language switch is always available, whatever tab is open
+            var langRow = new Rect(x, _y, 168f, 24f);
+            GUI.Box(langRow, Loc.T("set.lang") + ": " + Loc.LanguageName);
+            Hotspots.Add(new Hotspot { Rect = langRow, Id = "langtoggle" });
+            _y += 30f;
 
             switch (_tab)
             {
@@ -459,46 +472,46 @@ namespace SpTrainer
 
             _y = Mathf.Max(_y + 8f, _window.yMax - 62f);
             float third = (width - 8f) / 3f;
-            Button(new Rect(x, _y, third, 30f), "全部开启", "allOn");
-            Button(new Rect(x + third + 4f, _y, third, 30f), "全部关闭", "allOff");
-            Button(new Rect(x + (third + 4f) * 2f, _y, third, 30f), "保存设置", "save");
+            Button(new Rect(x, _y, third, 30f), Loc.T("foot.allon"), "allOn");
+            Button(new Rect(x + third + 4f, _y, third, 30f), Loc.T("foot.alloff"), "allOff");
+            Button(new Rect(x + (third + 4f) * 2f, _y, third, 30f), Loc.T("foot.save"), "save");
             _y += 34f;
             GUI.Label(new Rect(x, _y, width, 20f), TrainerDiagnostics.Summary(), LabelStyle);
         }
 
         private static void DrawCommon(float x, float width)
         {
-            Heading(x, "\u5e38\u7528");
-            Switch(x, width, "\u65e0\u9650\u5f39\u836f", "Ctrl+F1", TrainerSettings.InfiniteAmmo, "toggle:ammo");
-            Switch(x, width, "\u98de\u673a\u65e0\u654c\uff08\u542b\u7206\u70b8\uff09", "Ctrl+F2", TrainerSettings.Invincible, "toggle:invincible");
-            Switch(x, width, "\u65e0\u9650\u70ed\u8bf1\u5f39", "Ctrl+F14", TrainerSettings.InfiniteFlares, "toggle:flares");
-            Switch(x, width, "\u71c3\u6cb9 0 \u6d88\u8017", "Ctrl+F3", TrainerSettings.NoFuelUse, "toggle:fuel");
+            Heading(x, Loc.T("tab.common"));
+            Switch(x, width, Loc.T("common.ammo"), "Ctrl+F1", TrainerSettings.InfiniteAmmo, "toggle:ammo");
+            Switch(x, width, Loc.T("common.invincible"), "Ctrl+F2", TrainerSettings.Invincible, "toggle:invincible");
+            Switch(x, width, Loc.T("common.flares"), "Ctrl+F14", TrainerSettings.InfiniteFlares, "toggle:flares");
+            Switch(x, width, Loc.T("common.fuel"), "Ctrl+F3", TrainerSettings.NoFuelUse, "toggle:fuel");
 
-            Heading(x, "\u98de\u884c");
-            Switch(x, width, "\u81ea\u7531\u98de\u884c\uff08WASD/QE\uff09", "Ctrl+F5", TrainerSettings.FreeFlight, "toggle:freeflight");
-            Switch(x, width, "\u73a9\u5bb6 AI \u81ea\u52a8\u9a7e\u9a76", "Ctrl+F11", TrainerSettings.PlayerAi, "toggle:playerai");
-            Button(new Rect(x, _y, width, 28f), "\u751f\u6210 3 \u67b6 AI \u5bf9\u624b", "spawnAi");
+            Heading(x, Loc.T("common.flight"));
+            Switch(x, width, Loc.T("common.freeflight"), "Ctrl+F5", TrainerSettings.FreeFlight, "toggle:freeflight");
+            Switch(x, width, Loc.T("common.playerai"), "Ctrl+F11", TrainerSettings.PlayerAi, "toggle:playerai");
+            Button(new Rect(x, _y, width, 28f), Loc.T("common.spawnai"), "spawnAi");
             _y += 34f;
 
-            Heading(x, "\u8bbe\u5b9a\u901f\u5ea6 / \u9ad8\u5ea6");
+            Heading(x, Loc.T("common.seths"));
             float half = (width - 6f) / 2f;
-            InputRow(x, width, "\u901f\u5ea6", "\u8282", TrainerSettings.InputSpeed, "speedText", "speedApply");
-            InputRow(x, width, "\u9ad8\u5ea6", "ft", TrainerSettings.InputAltitude, "altText", "altApply");
-            Button(new Rect(x, _y, half, 30f), "\u901f\u5ea6 +" + TrainerSettings.SpeedBoostKnots.ToString("0") + " \u8282", "speedUp");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "\u901f\u5ea6 -" + TrainerSettings.SpeedBoostKnots.ToString("0") + " \u8282", "speedDown");
+            InputRow(x, width, Loc.T("common.speed"), Loc.T("common.knots"), TrainerSettings.InputSpeed, "speedText", "speedApply");
+            InputRow(x, width, Loc.T("common.altitude"), "ft", TrainerSettings.InputAltitude, "altText", "altApply");
+            Button(new Rect(x, _y, half, 30f), Loc.T("common.speedup", TrainerSettings.SpeedBoostKnots.ToString("0")), "speedUp");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("common.speeddown", TrainerSettings.SpeedBoostKnots.ToString("0")), "speedDown");
             _y += 34f;
-            Button(new Rect(x, _y, half, 30f), "\u9ad8\u5ea6 +" + TrainerSettings.AltitudeBoostFeet.ToString("0") + " ft", "altUp");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "\u9ad8\u5ea6 -" + TrainerSettings.AltitudeBoostFeet.ToString("0") + " ft", "altDown");
+            Button(new Rect(x, _y, half, 30f), Loc.T("common.altup", TrainerSettings.AltitudeBoostFeet.ToString("0")), "altUp");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("common.altdown", TrainerSettings.AltitudeBoostFeet.ToString("0")), "altDown");
             _y += 34f;
 
-            Heading(x, "\u8230\u8239\uff08USS Beast / \u9a71\u9010\u8230\uff09");
-            SwitchRow(x, width, "\u63a5\u7ba1\u8230\u8239\u64cd\u63a7", "", "shiptoggle", TrainerSettings.ControlShips);
+            Heading(x, Loc.T("common.ships"));
+            SwitchRow(x, width, Loc.T("common.takeships"), "", "shiptoggle", TrainerSettings.ControlShips);
             GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), ShipControl.Describe(), LabelStyle);
             _y += 22f;
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "W/S \u6539\u901f  A/D \u8f6c\u5411  \u4e5f\u53ef\u7528\u4e0b\u65b9\u8f93\u5165\u6846", LabelStyle);
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("common.shiphint"), LabelStyle);
             _y += 24f;
-            InputRow(x, width, "\u822a\u5411", "\u5ea6", TrainerSettings.InputHeading, "headingText", "headingApply");
-            InputRow(x, width, "\u8230\u901f", "\u8282", TrainerSettings.InputShipSpeed, "shipSpeedText", "shipSpeedApply");
+            InputRow(x, width, Loc.T("common.heading"), Loc.T("common.deg"), TrainerSettings.InputHeading, "headingText", "headingApply");
+            InputRow(x, width, Loc.T("common.shipspeed"), Loc.T("common.knots"), TrainerSettings.InputShipSpeed, "shipSpeedText", "shipSpeedApply");
             Button(new Rect(x, _y, half, 30f), "ship stop", "shipStop");
             Button(new Rect(x + half + 6f, _y, half, 30f), "heading 000", "shipNorth");
             _y += 34f;
@@ -512,8 +525,8 @@ namespace SpTrainer
             Button(new Rect(x + (q3 + 6f) * 2f, _y, q3, 26f), "step 20kt/45deg", "shipstep20");
             _y += 32f;
 
-            Heading(x, "\u822a\u6bcd\uff08USS Beast\uff09");
-            SwitchRow(x, width, "\u822a\u6bcd\u65e0\u654c\uff08\u9632\u6c89\u6ca1\uff09", "", "carriertoggle", TrainerSettings.CarrierInvincible);
+            Heading(x, Loc.T("common.carrier"));
+            SwitchRow(x, width, Loc.T("common.carrierinv"), "", "carriertoggle", TrainerSettings.CarrierInvincible);
             GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), CarrierControl.Describe(), LabelStyle);
             _y += 24f;
             float q4 = (width - 18f) / 4f;
@@ -527,21 +540,21 @@ namespace SpTrainer
             Button(new Rect(x + (q4 + 6f) * 2f, _y, q4, 26f), "up +10m", "carrierup10");
             Button(new Rect(x + (q4 + 6f) * 3f, _y, q4, 26f), "down -10m", "carrierdown10");
             _y += 32f;
-            Button(new Rect(x, _y, width, 28f), "\u822a\u6bcd\u590d\u4f4d", "carrierreset");
+            Button(new Rect(x, _y, width, 28f), Loc.T("common.carrierreset"), "carrierreset");
             _y += 34f;
         }
 
         private static void DrawWeapons(float x, float width)
         {
             float half = (width - 6f) / 2f;
-            Heading(x, "\u6b66\u5668");
-            Switch(x, width, "\u4f24\u5bb3 / \u7206\u70b8\u8303\u56f4\u500d\u7387", "Ctrl+F10", TrainerSettings.DamageOverride, "toggle:damage");
-            ValueBar(x, width, "\u673a\u67aa\u673a\u70ae\u4f24\u5bb3", TrainerSettings.DamageMultiplier, 0.5f, 100f, "slider:damage");
-            ValueBar(x, width, "\u70b8\u5f39\u5bfc\u5f39\u5a01\u529b", TrainerSettings.ExplosionMultiplier, 0.5f, 20f, "slider:boom");
+            Heading(x, Loc.T("tab.weapons"));
+            Switch(x, width, Loc.T("wpn.damage"), "Ctrl+F10", TrainerSettings.DamageOverride, "toggle:damage");
+            ValueBar(x, width, Loc.T("wpn.gundamage"), TrainerSettings.DamageMultiplier, 0.5f, 100f, "slider:damage");
+            ValueBar(x, width, Loc.T("wpn.boom"), TrainerSettings.ExplosionMultiplier, 0.5f, 20f, "slider:boom");
             _y += 6f;
 
-            Heading(x, "\u5c04\u901f");
-            Switch(x, width, "\u6781\u901f\u5c04\u901f\u603b\u5f00\u5173", "Ctrl+F12", TrainerSettings.RapidFire, "toggle:rapid");
+            Heading(x, Loc.T("wpn.rate"));
+            Switch(x, width, Loc.T("wpn.ratemaster"), "Ctrl+F12", TrainerSettings.RapidFire, "toggle:rapid");
             GUI.Label(new Rect(x + 30f, _y, 200f, 22f), "x" + TrainerSettings.FireRateMultiplier.ToString("0.0"), LabelStyle);
             _y += 24f;
             float q = (width - 18f) / 4f;
@@ -550,15 +563,15 @@ namespace SpTrainer
             Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), "5x", "rate5");
             Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), "10x", "rate10");
             _y += 34f;
-            ValueBar(x, width, "\u5c04\u901f\u6ed1\u6761", TrainerSettings.FireRateMultiplier, 1f, 20f, "slider:rate");
+            ValueBar(x, width, Loc.T("wpn.rateslider"), TrainerSettings.FireRateMultiplier, 1f, 20f, "slider:rate");
             _y += 6f;
 
-            Heading(x, "\u5236\u5bfc");
-            Switch(x, width, "\u5bfc\u5f39\u65e0\u9700\u9501\u5b9a\u65f6\u95f4", "Ctrl+F8", TrainerSettings.InstantMissileLock, "toggle:lock");
-            Switch(x, width, "\u5b50\u5f39\u8ffd\u8e2a", "Ctrl+F9", TrainerSettings.BulletHoming, "toggle:homing");
+            Heading(x, Loc.T("wpn.guide"));
+            Switch(x, width, Loc.T("wpn.lock"), "Ctrl+F8", TrainerSettings.InstantMissileLock, "toggle:lock");
+            Switch(x, width, Loc.T("wpn.homing"), "Ctrl+F9", TrainerSettings.BulletHoming, "toggle:homing");
             _y += 6f;
 
-            Heading(x, "\u96c6\u675f\u70b8\u5f39\uff0850 \u679a Boom 50\uff09");
+            Heading(x, Loc.T("wpn.cluster"));
             var ct = ClusterBomb.GetTargets();
             if (ct.Count == 0)
             {
@@ -589,30 +602,30 @@ namespace SpTrainer
                     _y += 24f;
                 }
             }
-            Button(new Rect(x, _y, half, 30f), "\u6295\u653e 50 \u679a", "clusterdrop");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "\u5237\u65b0", "clusterrefresh");
+            Button(new Rect(x, _y, half, 30f), Loc.T("wpn.drop"), "clusterdrop");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("wpn.refresh"), "clusterrefresh");
             _y += 38f;
 
-            Heading(x, "\u5916\u6302\u5bfc\u5f39");
+            Heading(x, Loc.T("wpn.missile"));
             var targets = StrikeSystem.GetTargets();
             GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "targets: " + targets.Count, LabelStyle);
             _y += 22f;
-            Button(new Rect(x, _y, half, 28f), "\u53d1\u5c04\u5bfc\u5f39", "strikefire");
-            Button(new Rect(x + half + 6f, _y, half, 28f), "\u751f\u6210 3 \u67b6 AI", "strikespawnai");
+            Button(new Rect(x, _y, half, 28f), Loc.T("wpn.firemissile"), "strikefire");
+            Button(new Rect(x + half + 6f, _y, half, 28f), Loc.T("wpn.spawnai"), "strikespawnai");
             _y += 34f;
         }
 
         private static void DrawVision(float x, float width)
         {
-            Heading(x, "视野");
-            Switch(x, width, "自由视角", "Ctrl+F6", TrainerSettings.FreeCamera, "toggle:freecam");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "中键拖动旋转  WASD 平移  Q/E 升降  滚轮缩放", LabelStyle);
+            Heading(x, Loc.T("vis.title"));
+            Switch(x, width, Loc.T("vis.freecam"), "Ctrl+F6", TrainerSettings.FreeCamera, "toggle:freecam");
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("vis.freecamhint"), LabelStyle);
             _y += 24f;
-            Button(new Rect(x, _y, width, 28f), "视角复位", "recenter");
+            Button(new Rect(x, _y, width, 28f), Loc.T("vis.recenter"), "recenter");
             _y += 34f;
-            Switch(x, width, "透视所有 AI 机", "Ctrl+F7", TrainerSettings.XrayAI, "toggle:xray");
-            Switch(x, width, "隐身（AI 无法锁定）", "Ctrl+F13", TrainerSettings.Invisible, "toggle:invisible");
-            if (XrayAIFeature.Labels.Count == 0) GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "场景内没有 AI 飞机", LabelStyle);
+            Switch(x, width, Loc.T("vis.xray"), "Ctrl+F7", TrainerSettings.XrayAI, "toggle:xray");
+            Switch(x, width, Loc.T("vis.invisible"), "Ctrl+F13", TrainerSettings.Invisible, "toggle:invisible");
+            if (XrayAIFeature.Labels.Count == 0) GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("vis.noai"), LabelStyle);
             _y += 22f;
             for (int i = 0; i < XrayAIFeature.Labels.Count && i < 6; i++)
             {
@@ -623,78 +636,78 @@ namespace SpTrainer
 
         private static void DrawNumbers(float x, float width)
         {
-            Heading(x, "步进大小（速度/高度按钮一次变化多少）");
+            Heading(x, Loc.T("num.step"));
             GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f),
-                "当前：速度 " + TrainerSettings.SpeedBoostKnots.ToString("0") + " 节 / 高度 " + TrainerSettings.AltitudeBoostFeet.ToString("0") + " ft", LabelStyle);
+                Loc.T("num.stepnow", TrainerSettings.SpeedBoostKnots.ToString("0"), TrainerSettings.AltitudeBoostFeet.ToString("0")), LabelStyle);
             _y += 24f;
             float q = (width - 18f) / 4f;
-            Button(new Rect(x, _y, q, 28f), "10节/100ft", "step10");
-            Button(new Rect(x + (q + 6f), _y, q, 28f), "50节/500ft", "step50");
-            Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), "100节/1000ft", "step100");
-            Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), "200节/2000ft", "step200");
+            Button(new Rect(x, _y, q, 28f), Loc.T("num.step1"), "step10");
+            Button(new Rect(x + (q + 6f), _y, q, 28f), Loc.T("num.step2"), "step50");
+            Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), Loc.T("num.step3"), "step100");
+            Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), Loc.T("num.step4"), "step200");
             _y += 38f;
 
-            Heading(x, "全局重力");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "当前倍率：" + TrainerSettings.GravityScale.ToString("0.0") + " g", LabelStyle);
+            Heading(x, Loc.T("num.gravity"));
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("num.gravitynow", TrainerSettings.GravityScale.ToString("0.0")), LabelStyle);
             _y += 24f;
-            Button(new Rect(x, _y, q, 28f), "0g 失重", "grav0");
+            Button(new Rect(x, _y, q, 28f), Loc.T("num.g0"), "grav0");
             Button(new Rect(x + (q + 6f), _y, q, 28f), "0.5g", "grav05");
-            Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), "1g 正常", "grav1");
+            Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), Loc.T("num.g1"), "grav1");
             Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), "2g", "grav2");
             _y += 38f;
 
-            Heading(x, "玩家飞机质量");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "当前倍率：" + TrainerSettings.MassScale.ToString("0.00") + "x", LabelStyle);
+            Heading(x, Loc.T("num.mass"));
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("num.massnow", TrainerSettings.MassScale.ToString("0.00")), LabelStyle);
             _y += 24f;
-            Button(new Rect(x, _y, q, 28f), "0.5x 轻", "mass05");
-            Button(new Rect(x + (q + 6f), _y, q, 28f), "1x 原始", "mass1");
+            Button(new Rect(x, _y, q, 28f), Loc.T("num.masslight"), "mass05");
+            Button(new Rect(x + (q + 6f), _y, q, 28f), Loc.T("num.massorig"), "mass1");
             Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), "2x", "mass2");
-            Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), "5x 重", "mass5");
+            Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), Loc.T("num.massheavy"), "mass5");
             _y += 34f;
-            ValueBar(x, width, "质量滑条", TrainerSettings.MassScale, 0.1f, 10f, "slider:mass");
+            ValueBar(x, width, Loc.T("num.massslider"), TrainerSettings.MassScale, 0.1f, 10f, "slider:mass");
         }
 
 
         private static void DrawFun(float x, float width)
         {
-            Heading(x, "时间");
+            Heading(x, Loc.T("fun.time"));
             float q = (width - 18f) / 4f;
-            Button(new Rect(x, _y, q, 28f), "慢动作 0.25x", "time025");
+            Button(new Rect(x, _y, q, 28f), Loc.T("fun.slow025"), "time025");
             Button(new Rect(x + q + 6f, _y, q, 28f), "0.5x", "time05");
-            Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), "正常 1x", "time1");
-            Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), "快进 2x", "time2");
+            Button(new Rect(x + (q + 6f) * 2f, _y, q, 28f), Loc.T("fun.normal"), "time1");
+            Button(new Rect(x + (q + 6f) * 3f, _y, q, 28f), Loc.T("fun.fast"), "time2");
             _y += 36f;
 
-            Heading(x, "烟花与特效（不需要目标）");
+            Heading(x, Loc.T("fun.effects"));
             float half = (width - 6f) / 2f;
-            Button(new Rect(x, _y, half, 30f), "烟花绽放", "funfireworks");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "烟花表演连放", "funshow");
+            Button(new Rect(x, _y, half, 30f), Loc.T("fun.fireworks"), "funfireworks");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("fun.show"), "funshow");
             _y += 36f;
-            Button(new Rect(x, _y, half, 30f), "彩带雨", "funconfetti");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "彩虹尾迹", "funrainbow");
+            Button(new Rect(x, _y, half, 30f), Loc.T("fun.confetti"), "funconfetti");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("fun.rainbow"), "funrainbow");
             _y += 36f;
-            Button(new Rect(x, _y, width, 30f), "气球升空", "funballoons");
+            Button(new Rect(x, _y, width, 30f), Loc.T("fun.balloons"), "funballoons");
             _y += 38f;
 
-            Heading(x, "物理玩具");
-            Button(new Rect(x, _y, half, 30f), "重力切换（正常/反转/零）", "fungravity");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "机身四散", "funscatter");
+            Heading(x, Loc.T("fun.toys"));
+            Button(new Rect(x, _y, half, 30f), Loc.T("fun.gravity"), "fungravity");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("fun.scatter"), "funscatter");
             _y += 38f;
 
-            Heading(x, "打靶娱乐（需要目标）");
+            Heading(x, Loc.T("fun.targets"));
             var targets = StrikeSystem.GetTargets();
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "当前目标 " + targets.Count + " 个", LabelStyle);
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("fun.targetcount", targets.Count), LabelStyle);
             _y += 22f;
-            Button(new Rect(x, _y, half, 30f), "全弹齐射（每目标5发）", "funbarrage");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "传送到目标后方", "funteleport");
+            Button(new Rect(x, _y, half, 30f), Loc.T("fun.barrage"), "funbarrage");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("fun.teleport"), "funteleport");
             _y += 36f;
-            Button(new Rect(x, _y, width, 28f), "在目标处放烟花", "funfireworksat");
+            Button(new Rect(x, _y, width, 28f), Loc.T("fun.fireworksat"), "funfireworksat");
             _y += 38f;
 
-            Heading(x, "说明");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "烟花、彩带、气球都不需要目标，随时可用", LabelStyle);
+            Heading(x, Loc.T("fun.note0"));
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("fun.note1"), LabelStyle);
             _y += 20f;
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "慢动作只改时间流速，重开关卡自动恢复", LabelStyle);
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("fun.note2"), LabelStyle);
             _y += 20f;
         }
 
@@ -704,44 +717,44 @@ namespace SpTrainer
             float half = (width - 6f) / 2f;
             float q = (width - 18f) / 4f;
 
-            Heading(x, "建造（点一下就在机头前方生成）");
-            Button(new Rect(x, _y, half, 30f), "造一座城市", "bldcity");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "造金字塔", "bldpyramid");
+            Heading(x, Loc.T("chaos.build"));
+            Button(new Rect(x, _y, half, 30f), Loc.T("chaos.city"), "bldcity");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("chaos.pyramid"), "bldpyramid");
             _y += 36f;
-            Button(new Rect(x, _y, half, 30f), "造砖墙（撞穿）", "bldwall");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "放弹簧台", "bldbouncer");
+            Button(new Rect(x, _y, half, 30f), Loc.T("chaos.wall"), "bldwall");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("chaos.bouncer"), "bldbouncer");
             _y += 36f;
-            Button(new Rect(x, _y, half, 30f), "方块雨", "bldrain");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "清理建筑", "bldclear");
+            Button(new Rect(x, _y, half, 30f), Loc.T("chaos.rain"), "bldrain");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("chaos.clear"), "bldclear");
             _y += 40f;
 
-            Heading(x, "飞机整活");
+            Heading(x, Loc.T("chaos.plane"));
             GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f),
-                "尺寸 " + TrainerSettings.PlaneScale.ToString("0.00") + "x", LabelStyle);
+                Loc.T("chaos.size", TrainerSettings.PlaneScale.ToString("0.00")), LabelStyle);
             _y += 22f;
-            Button(new Rect(x, _y, q, 26f), "0.3x 迷你", "pscale03");
+            Button(new Rect(x, _y, q, 26f), Loc.T("chaos.tiny"), "pscale03");
             Button(new Rect(x + q + 6f, _y, q, 26f), "1x", "pscale1");
             Button(new Rect(x + (q + 6f) * 2f, _y, q, 26f), "2x", "pscale2");
-            Button(new Rect(x + (q + 6f) * 3f, _y, q, 26f), "4x 巨无霸", "pscale4");
+            Button(new Rect(x + (q + 6f) * 3f, _y, q, 26f), Loc.T("chaos.giant"), "pscale4");
             _y += 34f;
-            Button(new Rect(x, _y, half, 30f), "火箭弹射 +80m/s", "launch");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "疯狂旋转（开/关）", "spin");
+            Button(new Rect(x, _y, half, 30f), Loc.T("chaos.launch"), "launch");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("chaos.spin"), "spin");
             _y += 36f;
-            Button(new Rect(x, _y, half, 30f), "空中悬停（开/关）", "freeze");
-            Button(new Rect(x + half + 6f, _y, half, 30f), "世界翻转", "upside");
+            Button(new Rect(x, _y, half, 30f), Loc.T("chaos.freeze"), "freeze");
+            Button(new Rect(x + half + 6f, _y, half, 30f), Loc.T("chaos.flip"), "upside");
             _y += 40f;
 
-            Heading(x, "提示");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "建筑是真实物理体，可以撞碎、可以被爆炸推倒", LabelStyle);
+            Heading(x, Loc.T("chaos.note0"));
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("chaos.note1"), LabelStyle);
             _y += 20f;
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "造得太多会掉帧，点「清理建筑」可一次清空", LabelStyle);
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("chaos.note2"), LabelStyle);
             _y += 20f;
         }
 
         private static void DrawSettings(float x, float width)
         {
-            Heading(x, "菜单键");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "当前：" + TrainerSettings.MenuKey, LabelStyle);
+            Heading(x, Loc.T("set.key"));
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("set.keynow", TrainerSettings.MenuKey), LabelStyle);
             _y += 24f;
             string[] keys = { "F1", "F2", "F3", "F4", "F5", "Insert", "Delete", "Home" };
             float kw = (width - 28f) / 4f;
@@ -749,15 +762,15 @@ namespace SpTrainer
                 Button(new Rect(x + (i % 4) * (kw + 6f), _y + (i / 4) * 32f, kw, 28f), keys[i], "key:" + keys[i]);
             _y += 32f * 2 + 6f;
 
-            Heading(x, "状态");
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "补丁：" + Patcher.Applied.Count + " 成功 / " + Patcher.Failed.Count + " 失败", LabelStyle);
+            Heading(x, Loc.T("set.status"));
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("set.patches", Patcher.Applied.Count, Patcher.Failed.Count), LabelStyle);
             _y += 22f;
             for (int i = 0; i < Patcher.Failed.Count && i < 5; i++)
             {
                 GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "× " + Patcher.Failed[i], LabelStyle);
                 _y += 20f;
             }
-            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), "日志：LocalLow/Jundroo/SimplePlanes/Trainer.log", LabelStyle);
+            GUI.Label(new Rect(x + 30f, _y, width - 30f, 20f), Loc.T("set.log"), LabelStyle);
             _y += 22f;
         }
 
@@ -818,7 +831,7 @@ namespace SpTrainer
                 if (float.TryParse(TrainerSettings.InputSpeed, out v))
                 {
                     TrainerFeatures.SetAirSpeed(v);
-                    ShowToast("飞机速度 " + v.ToString("0") + " 节");
+                    ShowToast(Loc.T("toast.aircraft_speed", v.ToString("0")));
                 }
             }
             else if (id == "altText")
@@ -826,7 +839,7 @@ namespace SpTrainer
                 if (float.TryParse(TrainerSettings.InputAltitude, out v))
                 {
                     TrainerFeatures.SetAltitude(v);
-                    ShowToast("高度 " + v.ToString("0") + " ft");
+                    ShowToast(Loc.T("toast.altitude", v.ToString("0")));
                 }
             }
             else if (id == "headingText")

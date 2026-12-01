@@ -17,7 +17,7 @@ namespace SpTrainer
         {
             Time.timeScale = Mathf.Clamp(scale, 0.05f, 3f);
             Time.fixedDeltaTime = 0.02f * Time.timeScale;
-            MenuGui.ShowToast("时间流速 " + scale.ToString("0.00") + "x");
+            MenuGui.ShowToast(Loc.T("toast.time", scale.ToString("0.00")));
         }
 
         // ---------------------------------------------------------------- fireworks
@@ -27,7 +27,7 @@ namespace SpTrainer
             try
             {
                 Component player = FeatureHelpers.PlayerComponent;
-                if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+                if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
 
                 Vector3 center = GameRefs.GetAircraftPosition(player) + GameRefs.NoseDirection(player) * 60f;
                 var targets = StrikeSystem.GetTargets();
@@ -70,7 +70,7 @@ namespace SpTrainer
                         UObject.Destroy(ball, 4.5f);
                     }
                 }
-                MenuGui.ShowToast("烟花绽放！");
+                MenuGui.ShowToast(Loc.T("toast.fireworks"));
                 Log.Write("fireworks at " + center);
             }
             catch (Exception ex) { Log.Write("fireworks: " + ex.Message); }
@@ -82,10 +82,10 @@ namespace SpTrainer
             try
             {
                 var targets = StrikeSystem.GetTargets();
-                if (targets.Count == 0) { MenuGui.ShowToast("没有目标"); return; }
+                if (targets.Count == 0) { MenuGui.ShowToast(Loc.T("toast.notarget")); return; }
                 if (index >= targets.Count) index = 0;
                 Component player = FeatureHelpers.PlayerComponent;
-                if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+                if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
 
                 Vector3 targetPos = GameRefs.GetAircraftPosition(targets[index].Aircraft);
                 Vector3 playerPos = GameRefs.GetAircraftPosition(player);
@@ -94,7 +94,7 @@ namespace SpTrainer
                 foreach (Rigidbody rb in GameRefs.AllBodies(player))
                     if (rb != null) rb.position = rb.position + offset;
 
-                MenuGui.ShowToast("已传送到目标后方");
+                MenuGui.ShowToast(Loc.T("toast.teleport"));
                 Log.Write("teleport to target " + index);
             }
             catch (Exception ex) { Log.Write("teleport: " + ex.Message); }
@@ -106,12 +106,12 @@ namespace SpTrainer
             try
             {
                 var targets = StrikeSystem.GetTargets();
-                if (targets.Count == 0) { MenuGui.ShowToast("没有目标"); return; }
+                if (targets.Count == 0) { MenuGui.ShowToast(Loc.T("toast.notarget")); return; }
                 int fired = 0;
                 foreach (var t in targets)
                     for (int i = 0; i < perTarget; i++)
                         if (StrikeSystem.Fire(t.Aircraft)) fired++;
-                MenuGui.ShowToast("齐射 " + fired + " 枚导弹");
+                MenuGui.ShowToast(Loc.T("toast.barrage", fired));
             }
             catch (Exception ex) { Log.Write("barrage: " + ex.Message); }
         }
@@ -125,15 +125,15 @@ namespace SpTrainer
             {
                 case 1:
                     Physics.gravity = new Vector3(0f, 9.81f, 0f);
-                    MenuGui.ShowToast("重力反转（东西往上掉）");
+                    MenuGui.ShowToast(Loc.T("toast.grav_flip"));
                     break;
                 case 2:
                     Physics.gravity = Vector3.zero;
-                    MenuGui.ShowToast("零重力");
+                    MenuGui.ShowToast(Loc.T("toast.grav_zero"));
                     break;
                 default:
                     Physics.gravity = new Vector3(0f, -9.81f, 0f);
-                    MenuGui.ShowToast("重力恢复正常");
+                    MenuGui.ShowToast(Loc.T("toast.grav_normal"));
                     break;
             }
         }
@@ -156,7 +156,7 @@ namespace SpTrainer
                 UObject.Destroy(cube.GetComponent<Collider>());
                 UObject.Destroy(cube, 9f);
             }
-            MenuGui.ShowToast("彩带雨！");
+            MenuGui.ShowToast(Loc.T("toast.confetti"));
         }
 
         // ---------------------------------------------------------------- rainbow trail
@@ -164,13 +164,13 @@ namespace SpTrainer
         internal static void RainbowTrail()
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             Vector3 origin = GameRefs.GetAircraftPosition(player);
             var go = new GameObject("SpTrainer_Rainbow");
             go.transform.position = origin;
             go.AddComponent<RainbowTrail>();
             UObject.Destroy(go, 12f);
-            MenuGui.ShowToast("彩虹尾迹");
+            MenuGui.ShowToast(Loc.T("toast.rainbow"));
         }
 
         // ---------------------------------------------------------------- fireworks volley
@@ -178,7 +178,7 @@ namespace SpTrainer
         internal static void FireworksShow()
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             Vector3 start = GameRefs.GetAircraftPosition(player);
             Vector3 fwd = GameRefs.NoseDirection(player);
 
@@ -187,7 +187,7 @@ namespace SpTrainer
             var show = go.AddComponent<FireworksShow>();
             show.Bind(start, fwd);
             UObject.Destroy(go, 25f);
-            MenuGui.ShowToast("烟花表演开始！");
+            MenuGui.ShowToast(Loc.T("toast.show"));
         }
 
         // ---------------------------------------------------------------- plane scatter
@@ -195,7 +195,7 @@ namespace SpTrainer
         internal static void Scatter()
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             int n = 0;
             foreach (Rigidbody rb in GameRefs.AllBodies(player))
             {
@@ -204,7 +204,7 @@ namespace SpTrainer
                 rb.AddTorque(UnityEngine.Random.onUnitSphere * 600f, ForceMode.VelocityChange);
                 n++;
             }
-            MenuGui.ShowToast("机身四散（" + n + " 块）");
+            MenuGui.ShowToast(Loc.T("toast.scatter", n));
         }
 
         // ---------------------------------------------------------------- balloon
@@ -212,7 +212,7 @@ namespace SpTrainer
         internal static void Balloons()
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             Vector3 center = GameRefs.GetAircraftPosition(player);
             var palette = new[] { Color.red, Color.green, Color.blue, Color.yellow, Color.cyan, Color.magenta };
             for (int i = 0; i < 18; i++)
@@ -231,7 +231,7 @@ namespace SpTrainer
                 rb.velocity = new Vector3(0f, 40f, 0f);   // balloons rise
                 UObject.Destroy(ball, 15f);
             }
-            MenuGui.ShowToast("气球升空！");
+            MenuGui.ShowToast(Loc.T("toast.balloons"));
         }
     }
 

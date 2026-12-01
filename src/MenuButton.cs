@@ -26,7 +26,7 @@ namespace SpTrainer
                     if (MenuGui.Font != null) _style.font = MenuGui.Font;
                 }
                 GUI.Box(ButtonRect, "", GUI.skin.box);
-                GUI.Label(ButtonRect, "修改器\nF1", _style);
+                GUI.Label(ButtonRect, Loc.T("menubutton"), _style);
             }
             catch { }
         }

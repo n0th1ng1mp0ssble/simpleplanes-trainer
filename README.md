@@ -2,8 +2,8 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A BepInEx plugin that adds a fully-featured, Chinese-localised in-game trainer menu to
-**SimplePlanes** (Steam, Unity 2022.3, Mono).
+A BepInEx plugin that adds a fully-featured in-game trainer menu to **SimplePlanes**
+(Steam, Unity 2022.3, Mono). The menu ships in **Chinese and English**, switchable live.
 
 Press **F1** (or click the `修改器 / F1` box in the top-left corner) to open the menu.
 The panel can be dragged by its title bar.
@@ -49,7 +49,10 @@ Build a city / pyramid / brick wall / bouncer pad, block rain, clear builds,
 aircraft scaling 0.3x–4x, rocket launch, spin, hover, world flip.
 
 ### 设置 (Settings)
-Menu key rebinding and live patch status (applied / failed hooks).
+Menu key rebinding, **live language switch (中文 / English)**, and live patch status
+(applied / failed hooks).
+
+The language button sits directly under the tab row, so it is reachable from any tab.
 
 ---
 

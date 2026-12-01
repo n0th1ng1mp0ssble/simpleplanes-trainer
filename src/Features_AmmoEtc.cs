@@ -33,7 +33,7 @@ namespace SpTrainer
         internal static void SpeedBoost(float knots)
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             try
             {
                 List<Rigidbody> bodies = GameRefs.AllBodies(player);
@@ -60,8 +60,8 @@ namespace SpTrainer
                     }
                 }
 
-                MenuGui.ShowToast("空速 " + (knots > 0 ? "+" : "") + knots.ToString("0") + " 节 → " +
-                                  (target / 0.5144444f).ToString("0") + " 节");
+                MenuGui.ShowToast(Loc.T("toast.speed_boost", knots.ToString("0"),
+                                        (target / 0.5144444f).ToString("0")));
                 Log.Write("airspeed " + current.ToString("0.0") + " -> " + target.ToString("0.0") +
                           " m/s (delta " + knots.ToString("0") + " kt), bodies=" + bodies.Count);
             }
@@ -73,7 +73,7 @@ namespace SpTrainer
         internal static void SetAirSpeed(float knots)
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             try
             {
                 float target = Mathf.Max(0f, knots * 0.5144444f);
@@ -94,7 +94,7 @@ namespace SpTrainer
         internal static void SetAltitude(float feet)
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return; }
             try
             {
                 float targetY = feet * 0.3048f;

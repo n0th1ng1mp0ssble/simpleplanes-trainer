@@ -337,16 +337,16 @@ namespace SpTrainer
             try
             {
                 MonoBehaviour mgr = GameRefs.AiManager;
-                if (mgr == null) { MenuGui.ShowToast("AI 管理器未加载，请先进入关卡"); return; }
+                if (mgr == null) { MenuGui.ShowToast(Loc.T("toast.no_ai_manager")); return; }
                 MethodInfo spawn = mgr.GetType().GetMethod("SpawnSandboxAi", BindingFlags.Public | BindingFlags.Instance);
-                if (spawn == null) { MenuGui.ShowToast("找不到 SpawnSandboxAi"); return; }
+                if (spawn == null) { MenuGui.ShowToast(Loc.T("toast.no_spawn_api")); return; }
                 for (int i = 0; i < count; i++) spawn.Invoke(mgr, new object[] { null, false, true, null, null, true, null });
-                MenuGui.ShowToast("已生成 " + count + " 架 AI 飞机");
+                MenuGui.ShowToast(Loc.T("toast.spawn_ai", count));
             }
             catch (Exception ex)
             {
                 Log.Write("spawn ai: " + ex);
-                MenuGui.ShowToast("生成 AI 失败");
+                MenuGui.ShowToast(Loc.T("toast.spawn_ai_fail"));
             }
         }
     }
@@ -360,7 +360,7 @@ namespace SpTrainer
         {
             TrainerSettings.PlayerAi = value;
             TrainerSettings.Save();
-            if (announce) MenuGui.ShowToast(value ? "玩家 AI 自动驾驶 开启" : "玩家 AI 自动驾驶 关闭");
+            if (announce) MenuGui.ShowToast(Loc.T(value ? "toast.ai_on" : "toast.ai_off"));
             if (!value) Release();
         }
 
@@ -399,10 +399,10 @@ namespace SpTrainer
             Component player = FeatureHelpers.PlayerComponent;
             int ai = 0;
             foreach (Component c in FeatureHelpers.AllAircraftScripts()) if (FeatureHelpers.IsAiControlled(c)) ai++;
-            if (player == null) return "未在关卡中    AI: " + ai;
+            if (player == null) return Loc.T("diag.nolevel", ai);
             float altitude = GameRefs.AltitudeFeet(player);
             float speed = FeatureHelpers.MetersToKnots(GameRefs.HorizontalSpeedMs(player));
-            return string.Format("高度 {0:0} ft    空速 {1:0} kt    AI {2} 架", altitude, speed, ai);
+            return Loc.T("diag.status", altitude.ToString("0"), speed.ToString("0"), ai);
         }
     }
 }

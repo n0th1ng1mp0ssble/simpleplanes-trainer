@@ -157,7 +157,7 @@ namespace SpTrainer
         internal static bool FireAtSelected()
         {
             ScanTargets();
-            if (Targets.Count == 0) { MenuGui.ShowToast("附近没有目标"); return false; }
+            if (Targets.Count == 0) { MenuGui.ShowToast(Loc.T("toast.notarget")); return false; }
             if (Selected >= Targets.Count) Selected = 0;
             return Fire(Targets[Selected].Aircraft);
         }
@@ -165,7 +165,7 @@ namespace SpTrainer
         internal static bool Fire(Component target)
         {
             Component player = FeatureHelpers.PlayerComponent;
-            if (player == null) { MenuGui.ShowToast("当前不在飞行关卡"); return false; }
+            if (player == null) { MenuGui.ShowToast(Loc.T("toast.notinlevel")); return false; }
             if (target == null) return false;
 
             try
@@ -199,7 +199,7 @@ namespace SpTrainer
                 marker.Bind(target);
                 Live.Add(marker);
 
-                MenuGui.ShowToast("导弹已发射 → " + target.name);
+                MenuGui.ShowToast(Loc.T("toast.missile", target.name));
                 Log.Write("strike launched at " + target.name + " from " + origin);
                 return true;
             }

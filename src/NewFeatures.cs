@@ -81,7 +81,7 @@ namespace SpTrainer
         {
             TrainerSettings.MassScale = scale;
             _frame = 0;
-            MenuGui.ShowToast("质量 " + scale.ToString("0.00") + "x");
+            MenuGui.ShowToast(Loc.T("toast.mass", scale.ToString("0.00")));
         }
 
         internal static void Restore()
