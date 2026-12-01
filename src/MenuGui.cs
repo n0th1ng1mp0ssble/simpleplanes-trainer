@@ -200,6 +200,7 @@ namespace SpTrainer
                     case "allOn": AllOn(true); return;
                     case "allOff": AllOn(false); return;
                     case "save": TrainerSettings.WriteNow(); ShowToast(Loc.T("toast.saved")); return;
+                    case "langtoggle": Loc.Toggle(); return;
                     case "spawnAi": FreeFlightSpawner.SpawnAi(3); return;
                     case "speedUp": TrainerFeatures.SpeedBoost(TrainerSettings.SpeedBoostKnots); return;
                     case "speedDown": TrainerFeatures.SpeedBoost(-TrainerSettings.SpeedBoostKnots); return;
