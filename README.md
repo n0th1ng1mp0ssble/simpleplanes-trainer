@@ -1,5 +1,7 @@
 # SimplePlanes Trainer
 
+**English** | [简体中文](README.zh-CN.md)
+
 A BepInEx plugin that adds a fully-featured, Chinese-localised in-game trainer menu to
 **SimplePlanes** (Steam, Unity 2022.3, Mono).
 
